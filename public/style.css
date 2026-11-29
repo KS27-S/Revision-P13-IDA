@@ -945,12 +945,7 @@ footer a.actif {
 /* Assistant de révision : maquette statique d'une fenêtre de discussion.
    Rien n'est interactif pour l'instant : le champ est désactivé et un message
    « Bientôt disponible » explique pourquoi. */
-.page-intro {
-  max-width: 760px;
-  margin: 0 auto 24px;
-  color: var(--color-blue-dark);
-  text-align: center;
-}
+
 .chat-page {
   max-width: 860px;
   margin: 0 auto;
@@ -1260,16 +1255,7 @@ footer a.actif {
   max-width: 1100px;
   margin: 0 auto;
 }
-.espace-bienvenue {
-  margin: 0 auto 24px;
-  max-width: 760px;
-  color: var(--color-blue-dark);
-  text-align: center;
-  border: var(--color-blue-dark);
-  background: linear-gradient(
-    var()
-  );
-}
+
 .espace-grille {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
