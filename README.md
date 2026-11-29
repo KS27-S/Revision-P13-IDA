@@ -8,7 +8,7 @@ Node >= 22, `npm install`, copier `.env.example` vers `.env`, puis `npm start` (
 
 ## Hébergement Vercel (front et API sur le même domaine)
 
-Les pages sont servies depuis `public/` et l'API est une fonction Vercel : `api/index.js` exporte l'application Express et `vercel.json` route `/api/*` vers cette fonction. Sans cette fonction, les pages s'affichent mais `/api/session`, `/api/connexion` et `/api/inscription` répondent 404. Les copies HTML à la racine du dépôt sont d'anciennes versions, non servies par Express.
+Les pages sont servies depuis `public/` et l'API est une fonction Vercel : `api/index.js` exporte l'application Express et `vercel.json` route `/api/*` vers cette fonction. Sans cette fonction, les pages s'affichent mais `/api/session`, `/api/connexion` et `/api/inscription` répondent 404. Les anciennes copies HTML/CSS/JS et l'ancien dossier `quiz-contenu/` qui étaient à la racine ont été supprimés : `public/` est la seule source du front et du contenu.
 
 Variables à définir dans les paramètres du projet Vercel (le fichier `.env` n'est pas versionné) :
 

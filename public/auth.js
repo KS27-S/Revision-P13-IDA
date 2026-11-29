@@ -144,9 +144,11 @@ async function connecterEvenement(event) {
     const resultat = await lireReponse(reponse);
 
     if (reponse.ok) {
-      // Le cookie de session a été posé par le serveur : on peut entrer dans
-      // l'espace étudiant.
-      window.location.href = "espace-etudiant.html";
+      // Le cookie de session a été posé par le serveur : on ouvre l'espace qui
+      // correspond au rôle renvoyé par l'API.
+      const pageApresConnexion =
+        resultat.role === "admin" ? "admin.html" : "espace-etudiant.html";
+      window.location.href = pageApresConnexion;
       return;
     }
 

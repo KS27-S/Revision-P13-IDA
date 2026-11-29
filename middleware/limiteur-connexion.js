@@ -15,7 +15,7 @@ const base = require("../db/connexion");
 const { nettoyerNumero } = require("./validation");
 
 const NOMBRE_MAX_ESSAIS = 5;
-const DUREE_BLOCAGE = 15 * 60 * 1000; // 15 minutes.
+const DUREE_BLOCAGE = 50 * 60 * 1000; // 50 minutes.
 
 const lecture = base.prepare(
   "SELECT tentatives, bloque_jusqu_a FROM tentatives_connexion WHERE cle = ?"

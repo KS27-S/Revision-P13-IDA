@@ -148,6 +148,7 @@ nav .lien-inscription a.actif {
   box-shadow: inset 0 -3px 0 var(--color-orange),
     0 4px 12px rgba(7, 136, 217, 0.25);
 }
+
 /* Bouton du menu mobile : trois barres en CSS, animées en croix à l'ouverture. */
 .menu-burger {
   display: none;
@@ -638,7 +639,9 @@ footer a.actif {
   padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw, 64px);
   border: 1px solid #d9edfb;
   border-radius: 28px;
-  background:
+  background-color: #ffffff;
+  background-image:
+    url("image/unchk.webp?v=2"),
     radial-gradient(
       circle at 18% 20%,
       rgba(7, 136, 217, 0.18),
@@ -649,7 +652,11 @@ footer a.actif {
       rgba(16, 160, 64, 0.16),
       transparent 45%
     ),
+     
     linear-gradient(160deg, #ffffff 0%, #f2faff 50%, #fff8ee 100%);
+  background-size: cover, auto, auto, auto;
+  background-position: center;
+  background-repeat: no-repeat;
   box-shadow: 0 24px 60px rgba(32, 64, 80, 0.12);
   text-align: center;
 }
@@ -659,6 +666,7 @@ footer a.actif {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
+ 
 }
 .welcome::before {
   top: -190px;
@@ -1257,6 +1265,10 @@ footer a.actif {
   max-width: 760px;
   color: var(--color-blue-dark);
   text-align: center;
+  border: var(--color-blue-dark);
+  background: linear-gradient(
+    var()
+  );
 }
 .espace-grille {
   display: grid;
@@ -1616,4 +1628,281 @@ nav .lien-menu {
 }
 .tableau-contenus td:last-child {
   white-space: nowrap;
+}
+
+/* Page d'accueil : style artistique basé sur la palette définie en haut du fichier.
+   L'image de fond couvre toute la page et est assombrie par un dégradé
+   near-black / blue-dark / black, avec des halos primary / orange / green. */
+.welcome-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Couches, de haut en bas : halos colorés, voile sombre, puis image pleine page. */
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(7, 136, 217, 0.42), transparent 40%),
+    radial-gradient(circle at 86% 20%, rgba(224, 128, 32, 0.34), transparent 42%),
+    radial-gradient(circle at 74% 86%, rgba(16, 160, 64, 0.3), transparent 44%),
+    linear-gradient(
+      155deg,
+      rgba(8, 8, 8, 0.78) 0%,
+      rgba(32, 64, 80, 0.72) 52%,
+      rgba(0, 0, 0, 0.85) 100%
+    ),
+    url("image/unchk.webp");
+  background-size: auto, auto, auto, auto, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+/* Grille de points discrète, estompée en haut et en bas de la page. */
+.welcome-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(234, 246, 255, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent);
+  opacity: 0.5;
+}
+/* Grand cercle orbital posé derrière le contenu. */
+.welcome-page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 60vw;
+  height: 60vw;
+  max-width: 720px;
+  max-height: 720px;
+  right: -18vw;
+  top: 8%;
+  border: 1px solid rgba(234, 246, 255, 0.09);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 60px rgba(7, 136, 217, 0.04),
+    0 0 0 120px rgba(224, 128, 32, 0.03),
+    inset 0 0 90px rgba(7, 136, 217, 0.08);
+  pointer-events: none;
+}
+
+/* Panneau transparent : fond translucide et flou pour laisser voir l'image pleine page. */
+.welcome {
+  border: 1px solid rgba(234, 246, 255, 0.18);
+  background:
+    linear-gradient(135deg, rgba(234, 246, 255, 0.1), rgba(7, 136, 217, 0.05)),
+    rgba(8, 8, 8, 0.42);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 60px rgba(7, 136, 217, 0.12);
+}
+.welcome::before {
+  top: -120px;
+  left: -80px;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(7, 136, 217, 0.5), transparent 68%);
+}
+.welcome::after {
+  right: -80px;
+  bottom: -120px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(224, 128, 32, 0.42), transparent 68%);
+}
+
+/* Ornements : anneau tournant, pastilles flottantes et trait courbe. */
+.art-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.art-deco span {
+  position: absolute;
+  display: block;
+}
+.art-ring {
+  top: -90px;
+  right: -90px;
+  width: 220px;
+  height: 220px;
+  border: 1px dashed rgba(234, 246, 255, 0.22);
+  border-radius: 50%;
+  animation: artSpin 26s linear infinite;
+}
+.art-ring::after {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(224, 128, 32, 0.3);
+  border-radius: 50%;
+}
+.art-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 16px currentColor;
+}
+.art-dot--blue {
+  top: 18%;
+  left: 12%;
+  background: var(--color-primary);
+  color: var(--color-primary);
+  animation: artFloat 7s ease-in-out infinite alternate;
+}
+.art-dot--orange {
+  top: 26%;
+  right: 14%;
+  background: var(--color-orange);
+  color: var(--color-orange);
+  animation: artFloat 9s ease-in-out infinite alternate-reverse;
+}
+.art-dot--green {
+  bottom: 20%;
+  left: 18%;
+  background: var(--color-green);
+  color: var(--color-green);
+  animation: artFloat 8s ease-in-out infinite alternate;
+}
+.art-stroke {
+  bottom: 16%;
+  right: 16%;
+  width: 70px;
+  height: 70px;
+  border-bottom: 2px solid rgba(16, 160, 64, 0.5);
+  border-right: 2px solid rgba(16, 160, 64, 0.5);
+  border-radius: 0 0 50% 0;
+  transform: rotate(20deg);
+}
+
+/* Surtitre : pastille avec point orange lumineux. */
+.welcome-kicker {
+  border: 1px solid rgba(7, 136, 217, 0.45);
+  background: rgba(8, 8, 8, 0.4);
+  color: var(--color-soft-blue);
+  box-shadow: 0 0 24px rgba(7, 136, 217, 0.2);
+}
+.welcome-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--color-orange);
+  box-shadow: 0 0 12px var(--color-orange);
+}
+
+/* Chaque mot du titre reçoit un dégradé différent de la palette. */
+.welcome-word:nth-of-type(1) {
+  background-image: linear-gradient(110deg, var(--color-soft-blue), var(--color-primary));
+}
+.welcome-word:nth-of-type(2) {
+  background-image: linear-gradient(110deg, var(--color-primary), var(--color-white));
+}
+.welcome-word:nth-of-type(3) {
+  background-image: linear-gradient(110deg, var(--color-white), var(--color-orange));
+}
+.welcome-word:nth-of-type(4) {
+  background-image: linear-gradient(110deg, var(--color-orange), var(--color-green));
+}
+.welcome-word:nth-of-type(5) {
+  background-image: linear-gradient(110deg, var(--color-green), var(--color-soft-blue));
+}
+.welcome-word:nth-of-type(6) {
+  background-image: linear-gradient(110deg, var(--color-soft-blue), var(--color-primary));
+}
+.welcome-word:nth-of-type(7) {
+  background-image: linear-gradient(110deg, var(--color-orange), var(--color-white));
+}
+.welcome-word:nth-of-type(8) {
+  background-image: linear-gradient(110deg, var(--color-green), var(--color-orange));
+}
+.welcome-cursor {
+  box-shadow: 0 0 14px var(--color-orange);
+}
+.welcome-subtitle {
+  color: var(--color-soft-blue);
+}
+/* Séparateur en dégradé avec losange blanc central. */
+.welcome-divider {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-primary),
+    var(--color-orange),
+    var(--color-green),
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(7, 136, 217, 0.5);
+}
+.welcome-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  background: var(--color-white);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 14px var(--color-orange);
+}
+/* Bouton principal : dégradé primary / blue-dark / near-black, liseré orange. */
+.welcome-link {
+  scale: 1;
+  border: 1px solid rgba(234, 246, 255, 0.35);
+  background: linear-gradient(
+    120deg,
+    var(--color-primary) 0%,
+    var(--color-blue-dark) 55%,
+    var(--color-near-black) 100%
+  );
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.4),
+    0 0 0 4px rgba(7, 136, 217, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: var(--color-white);
+}
+.welcome-link::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--color-orange);
+  border-radius: inherit;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.welcome-link:hover {
+  scale: 1;
+  transform: translateY(-3px);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.45),
+    0 0 28px rgba(224, 128, 32, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.welcome-link:active {
+  transform: translateY(0);
+}
+
+/* Animations des ornements et du titre. */
+@keyframes artSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes artFloat {
+  to {
+    transform: translate(18px, 14px);
+  }
+}
+/* Respect du réglage système « réduire les animations ». */
+@media (prefers-reduced-motion: reduce) {
+  .art-ring,
+  .art-dot {
+    animation: none;
+  }
 }

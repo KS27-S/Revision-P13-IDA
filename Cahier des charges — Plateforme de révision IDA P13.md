@@ -1,6 +1,6 @@
 # Cahier des charges — Plateforme de révision IDA P13
 
-Version 0.1 (brouillon) · 16 novembre 2026 · Établi à partir de vos notes manuscrites (2 pages) et du contenu pédagogique déjà produit.
+Version 0.2 · 29 novembre 2026 · Établi à partir de vos notes manuscrites (2 pages) et du contenu pédagogique déjà produit, complété d'un état d'avancement et de l'organisation définitive des fichiers (section 9).
 
 **Légende.** \[Notes\] = écrit dans vos notes. \[Proposition\] = ajouté par Claude, à valider ou à supprimer. \[À clarifier\] = ambigu ou manquant dans les notes.
 
@@ -227,3 +227,37 @@ Classés du plus simple au plus lourd. Les conditions d'ouverture de compte chan
 - Statut pour encaisser : particulier (confirmé). Souhaitez-vous vous formaliser (NINEA, statut d'entreprenant) pour accéder au paiement automatique \[À clarifier\] ?
 - D'où paieront les étudiants \[À clarifier\] : uniquement depuis le Sénégal, ou aussi depuis l'Europe ?
 - Où placer « Pratique » et « Formation » dans la barre de navigation \[À clarifier\] ?
+
+## 9. État d'avancement et organisation du dépôt (29 novembre 2026)
+
+Cette section ne remplace pas les notes des sections précédentes : elle constate ce qui est en place dans le code et ce qui reste à faire.
+
+### 9.1 Déjà en place (vérifiable dans le dépôt)
+
+- **Serveur et base** : Express sert les pages de `public/`, l'API est sous `/api`, les sessions et les données sont dans SQLite (`server.js`, `db/`, `api/index.js`, `vercel.json`). Les pages protégées sont contrôlées côté serveur avant le dossier statique (`routes/pages.js`).
+- **Comptes** : pseudo, numéro WhatsApp unique et mot de passe haché ; statuts « en attente », « valide » et « refuse » ; validation ou refus par l'administrateur (`routes/api.js`, `routes/admin.js`, `db/schema.sql`).
+- **Vérification du numéro** : code à 6 chiffres valable 10 minutes, 3 essais maximum et 3 envois par heure (`routes/api.js`, `services/whatsapp.js`). Sans compte Business Meta, le code est affiché dans la console : l'envoi WhatsApp automatique n'est pas encore en service.
+- **Contenu** : 8 matières, 37 modules, 3 offres et 8 modules offerts ; 37 quiz / 740 questions importés, 31 TD importés, 5 TD vides et 1 TD encore dans l'ancien format (`tests/base.test.js`, `tests/contenu.test.js`). Les 8 premiers rappels sont en base ; 29 gabarits restent à rédiger (`donnees/`).
+- **Règles de quiz** : 20 questions par module, mélange des questions et des choix, 3 tentatives puis 2 après 12 heures, meilleur score retenu, 14/20 pour valider et 10/20 pour un module « à revoir » (`services/tentatives.js`, `services/validation-contenu.js`).
+- **Rappels et TD** : le texte n'est envoyé qu'à la demande et seulement aux comptes autorisés ; le TD se rend sous forme de texte et la correction détaillée s'ouvre après le rendu (`routes/rappels.js`, `routes/td.js`, `services/acces.js`).
+- **Publication** : l'administrateur publie ou verrouille chaque contenu ; un contenu vide ou incomplet ne peut pas être publié (`routes/admin-contenu.js`, `services/suivi-contenu.js`).
+- **Abonnements** : 500, 1 000 et 2 000 F, activation manuelle par l'administrateur, expiration automatique et historique (`services/abonnements.js`, `routes/admin.js`).
+- **Interface** : navigation commune responsive avec les cinq entrées du cahier et « Accueil », lien administration conditionnel (`public/script.js`).
+
+### 9.2 Pas encore en place
+
+- Assistant IA : la page existe, mais aucun appel à un modèle n'est câblé ; seuls les champs de quota sont prévus dans le schéma (`public/assistant.html`, `db/schema.sql`).
+- Points et classement : aucun calcul serveur ni classement ; `public/espace-etudiant.html` reste une maquette.
+- Les « 10 premiers utilisateurs gratuits » ne sont pas comptés : c'est le premier module de chaque matière qui est offert à tout compte validé (`services/acces.js`).
+- Réinitialisation du mot de passe, consentement et suppression de compte, rôle enseignant/relecteur : non implémentés.
+- Rendu de TD par photo ou fichier et vérification du sérieux par l'IA : seul le texte est traité ; l'emplacement de la vérification est commenté (`routes/td.js`).
+- Durée des abonnements : le code accepte 1 à 12 mois alors que le cahier prévoit 1 mois, et la référence de paiement est saisie par l'administrateur (`middleware/validation.js`, `routes/admin.js`).
+- Envoi automatique des codes WhatsApp : dépend d'un compte Business Meta et d'un modèle de message approuvé (voir sections 6 et 8).
+
+### 9.3 Organisation des fichiers (source unique)
+
+- `public/` : toutes les pages, styles et scripts servis aux navigateurs. Aucune copie de ces fichiers ne doit exister à la racine du dépôt.
+- `public/quiz-contenu/content/` : source unique des quiz et TD. Les JSON ne sont jamais servis tels quels : ils sont importés en base par `npm run importer-contenu`, et `server.js` bloque l'URL du dossier.
+- `donnees/rappels-source.html`, `donnees/rappels-a-rediger.md`, `relecture-8-rappels-gratuits.md`, `RAPPORT_CONTENU.md` : sources et suivi éditorial des rappels (voir `GUIDE_CONTENU.md`).
+- `server.js`, `routes/`, `services/`, `middleware/`, `db/`, `scripts/`, `tests/` : backend, imports, contrôles d'accès et tests ; `npm test` lance la suite.
+- Les anciennes copies HTML/CSS/JS, les anciens logos et l'ancien dossier `quiz-contenu/` présents à la racine ont été supprimés le 29 novembre 2026 : ils n'étaient ni servis par Express, ni utilisés par les scripts d'import.
