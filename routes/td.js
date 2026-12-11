@@ -144,6 +144,8 @@ router.get("/:matiereSlug/:moduleSlug", (req, res) => {
     const exercices = exercicesDuTD(contexte.td.id);
     return res.json({
       matiere: contexte.module.matiere_slug,
+      // Le nom lisible sert au fil d'Ariane ; il ne révèle aucun contenu.
+      matiereNom: contexte.module.matiere_nom,
       module: contexte.module.slug,
       moduleTitre: contexte.module.titre,
       titre: contexte.td.titre,

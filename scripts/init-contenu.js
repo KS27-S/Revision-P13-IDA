@@ -1,12 +1,17 @@
 /*
  * scripts/init-contenu.js
  * Remplit la base avec le contenu de départ : les matières et les modules lus
- * dans public/revision.html, puis les trois offres décrites dans le cahier des
- * charges (section 4.5).
+ * dans donnees/matieres-modules.json, puis les trois offres décrites dans le
+ * cahier des charges (section 4.5).
  *
- * Pourquoi lire revision.html au lieu de recopier les noms : ce fichier est la
- * source actuelle des 8 matières et des 37 modules. Si un titre y est corrigé,
- * il suffit de relancer ce script pour mettre la base à jour.
+ * Pourquoi un fichier JSON et non plus revision.html : la page revision.html
+ * est devenue dynamique (elle reçoit les matières de l'API). Le catalogue des
+ * matières et des modules doit donc vivre ailleurs, dans un fichier simple à
+ * modifier. Si un titre change dans ce JSON, il suffit de relancer ce script
+ * pour mettre la base à jour.
+ *
+ * L'ancienne lecture de revision.html reste disponible pour les anciens tests
+ * ou pour un fichier de secours : on ne supprime pas ce comportement.
  *
  * Pourquoi INSERT ... ON CONFLICT : le script doit pouvoir être relancé sans
  * créer de doublons ni effacer les abonnements déjà enregistrés.
@@ -14,6 +19,15 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+
+// Emplacement du catalogue de départ (hors du dossier public : il n'a pas
+// besoin d'être téléchargé par le navigateur).
+const FICHIER_CATALOGUE = path.join(
+  __dirname,
+  "..",
+  "donnees",
+  "matieres-modules.json"
+);
 
 // Les trois offres sont copiées mot pour mot du cahier des charges. On n'invente
 // aucun nom commercial : le cahier ne donne que les prix et ce qu'ils incluent.
@@ -96,20 +110,58 @@ function lireMatieresDepuisHtml(cheminRevision) {
 }
 
 /*
+ * Lit le catalogue JSON. On vérifie chaque champ pour qu'une faute de frappe
+ * dans le fichier produise un message clair au lieu d'une base à moitié vide.
+ */
+function lireMatieresDepuisCatalogue(chemin) {
+  const contenu = JSON.parse(fs.readFileSync(chemin, "utf8"));
+  const liste = Array.isArray(contenu.matieres) ? contenu.matieres : [];
+
+  return liste
+    .map(function (matiere) {
+      const modules = Array.isArray(matiere.modules) ? matiere.modules : [];
+      return {
+        slug: String(matiere.slug || "").trim(),
+        nom: String(matiere.nom || "").trim(),
+        modules: modules
+          .map(function (module) {
+            return {
+              slug: String(module.slug || "").trim(),
+              titre: String(module.titre || "").trim(),
+            };
+          })
+          .filter(function (module) {
+            return module.slug && module.titre;
+          }),
+      };
+    })
+    .filter(function (matiere) {
+      return matiere.slug && matiere.nom && matiere.modules.length > 0;
+    });
+}
+
+/*
  * Remplit (ou met à jour) les tables. "base" est reçu en paramètre pour que
  * les tests puissent utiliser une base temporaire sans toucher à la vraie.
+ * Un chemin explicite garde l'ancien fonctionnement (lecture d'un HTML de
+ * test) ; sinon on lit le catalogue JSON, avec revision.html en secours.
  */
 function initialiserContenu(base, cheminRevision) {
-  const cheminParDefaut = path.resolve(
-    __dirname,
-    "..",
-    "public",
-    "revision.html"
-  );
-  const matieres = lireMatieresDepuisHtml(cheminRevision || cheminParDefaut);
+  const cheminHtml = path.resolve(__dirname, "..", "public", "revision.html");
+  let matieres;
+
+  if (cheminRevision) {
+    matieres = lireMatieresDepuisHtml(cheminRevision);
+  } else if (fs.existsSync(FICHIER_CATALOGUE)) {
+    matieres = lireMatieresDepuisCatalogue(FICHIER_CATALOGUE);
+  } else {
+    matieres = lireMatieresDepuisHtml(cheminHtml);
+  }
 
   if (matieres.length === 0) {
-    throw new Error("Aucune matière trouvée dans revision.html.");
+    throw new Error(
+      "Aucune matière trouvée dans donnees/matieres-modules.json ni dans revision.html."
+    );
   }
 
   // Tout se fait dans une transaction : si une erreur survient au milieu, on
@@ -210,4 +262,9 @@ if (require.main === module) {
   }
 }
 
-module.exports = { initialiserContenu, lireMatieresDepuisHtml, OFFRES_DU_CAHIER };
+module.exports = {
+  initialiserContenu,
+  lireMatieresDepuisHtml,
+  lireMatieresDepuisCatalogue,
+  OFFRES_DU_CAHIER,
+};

@@ -14,6 +14,7 @@ const zoneMessage = document.getElementById("message-quiz");
 const zoneOffres = document.getElementById("offres-quiz");
 const formulaireQuiz = document.getElementById("formulaire-quiz");
 const zoneResultat = document.getElementById("resultat-quiz");
+const zoneFilAriane = document.getElementById("fil-ariane");
 
 const parametres = new URLSearchParams(window.location.search);
 const matiereSlug = parametres.get("matiere") || "";
@@ -115,10 +116,32 @@ function afficherQuestion(question, numero) {
   return bloc;
 }
 
+/*
+ * Affiche le chemin complet : Révision > Matière > Quiz > Module.
+ * Les trois premiers éléments renvoient vers revision.html avec le bon hash ;
+ * le module courant n'est pas cliquable (on est déjà sur sa page).
+ */
+function afficherFilAriane(donnees) {
+  if (!zoneFilAriane || typeof construireFilAriane !== "function") {
+    return;
+  }
+  const slug = encodeURIComponent(matiereSlug);
+  construireFilAriane(zoneFilAriane, [
+    { texte: "Révision", href: "revision.html#/" },
+    {
+      texte: donnees.matiereNom || donnees.matiere || "Matière",
+      href: `revision.html#/matiere/${slug}`,
+    },
+    { texte: "Quiz", href: `revision.html#/matiere/${slug}/quiz` },
+    { texte: donnees.moduleTitre || "Module" },
+  ]);
+}
+
 function afficherQuiz(donnees) {
   tentativeId = donnees.tentative.id;
   questionsAffichees = donnees.questions;
 
+  afficherFilAriane(donnees);
   zoneTitre.textContent = donnees.moduleTitre || "Quiz";
   zoneSousTitre.textContent =
     `${donnees.matiereNom || donnees.matiere} — tentative n°${donnees.tentative.numeroTentative}` +

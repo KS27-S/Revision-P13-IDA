@@ -1892,3 +1892,486 @@ nav .lien-menu {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Page Révision : grille des matières et navigation à quatre niveaux.
+   Les règles sont préfixées (revision-, carte-matiere-, module-carte-) pour
+   ne pas entrer en conflit avec l'ancienne page et les autres écrans.
+   ========================================================================== */
+
+.revision-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 20px 64px;
+}
+
+/* Fil d'Ariane commun à revision.html, quiz.html et td.html. */
+.fil-ariane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.fil-ariane a {
+  color: #056aa8;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fil-ariane a:hover,
+.fil-ariane a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fil-ariane [aria-current="page"] {
+  color: var(--color-blue-dark);
+  font-weight: 800;
+}
+.fil-ariane-separateur {
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.chargement-revision {
+  margin: 0;
+  color: #64748b;
+}
+
+/* Grille responsive : 1 colonne sur mobile, 2 sur tablette, 3 sur grand écran. */
+.grille-cartes-matieres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+/* Carte de matière : le lien du titre s'étend sur toute la carte. */
+.carte-matiere {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d8ecfa;
+  border-radius: 18px;
+  background: var(--color-white);
+  box-shadow: 0 8px 22px rgba(32, 64, 80, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.carte-matiere:hover {
+  transform: translateY(-3px);
+  border-color: #bfe0f5;
+  box-shadow: 0 16px 32px rgba(7, 136, 217, 0.16);
+}
+.carte-matiere:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.visuel-matiere {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-blue-dark);
+}
+.carte-matiere__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+.visuel-matiere__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visuel-matiere__initiale {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* Pastille décorative en bas à droite de l'image (icône d'engrenage). */
+.carte-matiere__engrenage {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(15, 30, 40, 0.62);
+  color: var(--color-white);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.carte-matiere__corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 18px;
+}
+.carte-matiere__titre {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+.carte-matiere__lien {
+  color: var(--color-blue-dark);
+  font-weight: 800;
+  text-decoration: none;
+}
+.carte-matiere__lien::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.carte-matiere__meta {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* Menu ⋮ : au-dessus du lien étiré pour rester cliquable. */
+.carte-matiere__menu {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+}
+.bouton-raccourcis {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #d8ecfa;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-blue-dark);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(32, 64, 80, 0.14);
+}
+.bouton-raccourcis:hover {
+  background: var(--color-soft-blue);
+}
+.bouton-raccourcis:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+.menu-raccourcis {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 4;
+  min-width: 130px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #d8ecfa;
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 14px 28px rgba(32, 64, 80, 0.18);
+}
+.menu-raccourcis[hidden] {
+  display: none;
+}
+.menu-raccourcis a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--color-blue-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu-raccourcis a:hover,
+.menu-raccourcis a:focus-visible {
+  background: var(--color-soft-blue);
+  outline: none;
+}
+
+/* Niveaux 2 et 3 : bouton de retour, en-tête et blocs Quiz / TD. */
+.bouton-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 8px 14px;
+  border: 1px solid #d8ecfa;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: #056aa8;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(32, 64, 80, 0.06);
+}
+.bouton-retour:hover {
+  background: var(--color-soft-blue);
+}
+.bouton-retour:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+.entete-matiere {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  padding: 22px;
+  border: 1px solid #d8ecfa;
+  border-radius: 20px;
+  background: var(--color-white);
+  box-shadow: 0 8px 22px rgba(32, 64, 80, 0.08);
+}
+.entete-matiere__media {
+  flex: 0 0 auto;
+  width: 140px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+.entete-matiere__titre {
+  margin: 0;
+  color: var(--color-blue-dark);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.entete-matiere__texte {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.choix-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.bloc-type {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 185px;
+  padding: 22px;
+  border: 1px solid #d8ecfa;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #f5fbff 100%);
+  color: var(--color-blue-dark);
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(32, 64, 80, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.bloc-type:hover {
+  transform: translateY(-3px);
+  border-color: #bfe0f5;
+  box-shadow: 0 16px 32px rgba(7, 136, 217, 0.16);
+}
+.bloc-type:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+.bloc-type__pastille {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.bloc-type--td .bloc-type__pastille {
+  background: var(--color-orange);
+}
+.bloc-type--quiz .bloc-type__pastille {
+  background: var(--color-primary);
+}
+.bloc-type__titre {
+  margin: 0;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+.bloc-type__compteur {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+.bloc-type__action {
+  margin-top: auto;
+  color: #056aa8;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.entete-niveau {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.entete-niveau__media {
+  flex: 0 0 auto;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+.entete-niveau__titre {
+  margin: 0;
+  color: var(--color-blue-dark);
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  line-height: 1.25;
+  text-decoration: none;
+}
+.entete-niveau__compteur {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* Liste des modules du niveau 3. */
+.liste-modules {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.module-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid #d8ecfa;
+  border-radius: 14px;
+  background: var(--color-white);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(32, 64, 80, 0.06);
+}
+.module-carte--ouvert {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.module-carte--ouvert:hover {
+  transform: translateY(-2px);
+  border-color: #bfe0f5;
+  box-shadow: 0 12px 26px rgba(7, 136, 217, 0.14);
+}
+.module-carte--ouvert:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+.module-carte--ferme {
+  background: #f8fafc;
+  border-color: #e2e8ec;
+}
+.module-carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+.module-carte__titre {
+  margin: 0;
+  color: var(--color-blue-dark);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.module-carte--ferme .module-carte__titre {
+  color: #475569;
+}
+.module-carte__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.module-carte__detail {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.module-carte__ouvrir {
+  margin-top: 2px;
+  color: #056aa8;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+.etat-badge--reserve {
+  background: #f3e8ff;
+  border-color: #d8b4fe;
+  color: #6b21a8;
+}
+.offert-badge--liste {
+  padding: 3px 8px;
+  border: 1px solid #f4d6ab;
+  background: #fff5e6;
+  color: #a85a0b;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.lien-abonnement {
+  color: #a85a0b;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .revision-page {
+    padding: 24px 14px 48px;
+  }
+  .grille-cartes-matieres {
+    grid-template-columns: 1fr;
+  }
+  .entete-matiere {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+  .entete-matiere__media {
+    width: 100%;
+    max-width: 220px;
+  }
+  .entete-niveau {
+    align-items: flex-start;
+  }
+  .entete-niveau__media {
+    width: 72px;
+  }
+}

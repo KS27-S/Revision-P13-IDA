@@ -15,6 +15,7 @@ const zoneMessage = document.getElementById("message-td");
 const zoneOffres = document.getElementById("offres-td");
 const listeExercices = document.getElementById("liste-exercices");
 const zoneCorrection = document.getElementById("correction-td");
+const zoneFilAriane = document.getElementById("fil-ariane");
 
 const parametres = new URLSearchParams(window.location.search);
 const matiereSlug = parametres.get("matiere") || "";
@@ -186,6 +187,27 @@ function afficherCorrection(corrections) {
   });
 }
 
+/*
+ * Affiche le chemin complet : Révision > Matière > TD > Module.
+ * Les trois premiers éléments renvoient vers revision.html avec le bon hash ;
+ * le module courant n'est pas cliquable (on est déjà sur sa page).
+ */
+function afficherFilAriane(donnees) {
+  if (!zoneFilAriane || typeof construireFilAriane !== "function") {
+    return;
+  }
+  const slug = encodeURIComponent(matiereSlug);
+  construireFilAriane(zoneFilAriane, [
+    { texte: "Révision", href: "revision.html#/" },
+    {
+      texte: donnees.matiereNom || donnees.matiere || "Matière",
+      href: `revision.html#/matiere/${slug}`,
+    },
+    { texte: "TD", href: `revision.html#/matiere/${slug}/td` },
+    { texte: donnees.moduleTitre || "Module" },
+  ]);
+}
+
 async function chargerTD() {
   if (!matiereSlug || !moduleSlug) {
     afficherMessage("Module non précisé dans l'adresse.");
@@ -199,6 +221,7 @@ async function chargerTD() {
     );
     const donnees = await lireReponse(reponse);
 
+    afficherFilAriane(donnees);
     zoneTitre.textContent = donnees.moduleTitre || "Travaux dirigés";
     zoneSousTitre.textContent = donnees.titre || "";
     afficherMessage("");

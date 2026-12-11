@@ -92,6 +92,48 @@ function creerElementSession(enfant) {
   return elementListe;
 }
 
+/*
+ * Construit un fil d'Ariane réutilisable par plusieurs pages.
+ * "elements" est un tableau d'objets { texte, href }. Le dernier élément est
+ * toujours la page courante : il n'est donc pas cliquable. Pourquoi une
+ * fonction commune : revision.html, quiz.html et td.html affichent le même
+ * chemin, on évite de recopier la création des liens trois fois.
+ */
+function construireFilAriane(conteneur, elements) {
+  if (!conteneur || !Array.isArray(elements)) {
+    return;
+  }
+
+  conteneur.replaceChildren();
+
+  elements.forEach(function (element, index) {
+    // Un petit chevron sépare deux étapes. aria-hidden évite que le lecteur
+    // d'écran lise « supérieur à » avant chaque mot.
+    if (index > 0) {
+      let separateur = document.createElement("span");
+      separateur.className = "fil-ariane-separateur";
+      separateur.setAttribute("aria-hidden", "true");
+      separateur.textContent = "›";
+      conteneur.appendChild(separateur);
+    }
+
+    const estCourant = index === elements.length - 1;
+    if (element.href && !estCourant) {
+      let lien = document.createElement("a");
+      lien.href = element.href;
+      lien.textContent = element.texte;
+      conteneur.appendChild(lien);
+    } else {
+      let texte = document.createElement("span");
+      texte.textContent = element.texte;
+      if (estCourant) {
+        texte.setAttribute("aria-current", "page");
+      }
+      conteneur.appendChild(texte);
+    }
+  });
+}
+
 // Appelé par le bouton "Déconnexion" du menu.
 async function deconnecter() {
   try {

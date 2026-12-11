@@ -38,9 +38,12 @@ function offresQuiDonnentAcces(typeContenu) {
     .all();
 }
 
-function refuser(raison, typeContenu, proposerOffres) {
+function refuser(raison, typeContenu, proposerOffres, motif) {
   return {
     autorise: false,
+    // "motif" est un code court et stable pour le front (non_connecte,
+    // attente, refuse, offre). Le texte "raison" reste destiné à l'affichage.
+    motif,
     raison,
     offres: proposerOffres ? offresQuiDonnentAcces(typeContenu) : [],
   };
@@ -56,21 +59,26 @@ function peutAcceder(utilisateur, module, typeContenu = "rappel") {
   const type = COLONNES_OFFRE[typeContenu] ? typeContenu : "rappel";
 
   if (!utilisateur) {
-    return refuser("Connectez-vous pour accéder à ce contenu.", type, false);
+    return refuser(
+      "Connectez-vous pour accéder à ce contenu.",
+      type,
+      false,
+      "non_connecte"
+    );
   }
 
   // Le cahier est clair : un compte non validé n'a accès à rien, gratuit compris.
   if (utilisateur.statut === "en_attente") {
-    return refuser(MESSAGE_ATTENTE, type, false);
+    return refuser(MESSAGE_ATTENTE, type, false, "attente");
   }
   if (utilisateur.statut !== "valide") {
-    return refuser("Accès refusé.", type, false);
+    return refuser("Accès refusé.", type, false, "refuse");
   }
 
   // Gratuité : le premier module de chaque matière est ouvert à tous les
   // étudiants validés, sans abonnement.
   if (Number(module.offert) === 1) {
-    return { autorise: true, raison: "Module offert.", offres: [] };
+    return { autorise: true, motif: "ok", raison: "Module offert.", offres: [] };
   }
 
   // obtenirAbonnementActif appelle miseAJourAbonnementsExpires : un abonnement
@@ -80,7 +88,8 @@ function peutAcceder(utilisateur, module, typeContenu = "rappel") {
     return refuser(
       "Ce module nécessite un abonnement en cours.",
       type,
-      true
+      true,
+      "offre"
     );
   }
 
@@ -89,12 +98,14 @@ function peutAcceder(utilisateur, module, typeContenu = "rappel") {
     return refuser(
       `Votre offre actuelle n'inclut pas ce contenu (${type}).`,
       type,
-      true
+      true,
+      "offre"
     );
   }
 
   return {
     autorise: true,
+    motif: "ok",
     raison: "Abonnement en cours.",
     offres: [],
     abonnement,

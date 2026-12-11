@@ -35,7 +35,7 @@ test("le schéma crée bien les cinq nouvelles tables", () => {
   }
 });
 
-test("init-contenu lit les 8 matières et les 37 modules de revision.html", () => {
+test("init-contenu lit les 8 matières et les 37 modules du catalogue", () => {
   const resultat = initialiserContenu(base);
 
   assert.equal(resultat.matieres, 8);
