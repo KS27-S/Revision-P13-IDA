@@ -3,31 +3,31 @@
  * Pilote la page revision.html sans recharger le navigateur.
  *
  * Les quatre niveaux :
- *   1. #/                                  -> la grille des matiÃ¨res ;
+ *   1. #/                                  -> la grille des matières ;
  *   2. #/matiere/algorithmique             -> le choix Quiz ou TD ;
  *   3. #/matiere/algorithmique/quiz        -> la liste des modules ;
  *   4. quiz.html?matiere=...&module=...    -> le moteur de quiz existant
  *      (ou td.html pour un TD).
  *
- * Pourquoi des adresses (#/...) : le bouton Â« PrÃ©cÃ©dent Â» du navigateur et le
+ * Pourquoi des adresses (#/...) : le bouton « Précédent » du navigateur et le
  * partage d'un lien fonctionnent naturellement. Le dernier niveau utilise les
- * pages quiz.html et td.html dÃ©jÃ  Ã©crites : on ne rÃ©Ã©crit pas le moteur.
+ * pages quiz.html et td.html déjà écrites : on ne réécrit pas le moteur.
  *
- * RÃ¨gle importante : ce fichier n'a AUCUNE rÃ¨gle d'accÃ¨s. Il affiche seulement
- * les Ã©tats renvoyÃ©s par /api/revision. C'est le serveur qui dÃ©cide si un module
- * est ouvert, verrouillÃ©, rÃ©servÃ© aux abonnÃ©s ou dÃ©jÃ  rÃ©ussi.
+ * Règle importante : ce fichier n'a AUCUNE règle d'accès. Il affiche seulement
+ * les états renvoyés par /api/revision. C'est le serveur qui décide si un module
+ * est ouvert, verrouillé, réservé aux abonnés ou déjà réussi.
  */
 
-// RepÃ¨res fixes dans le HTML (voir revision.html).
+// Repères fixes dans le HTML (voir revision.html).
 const zoneRevision = document.getElementById("zone-revision");
 const filAriane = document.getElementById("fil-ariane");
 
-// Ces deux variables sont remplies au dÃ©marrage par chargerDonnees().
+// Ces deux variables sont remplies au démarrage par chargerDonnees().
 let catalogue = null;
 let imagesParNom = {};
 
-// Couleurs de secours quand une matiÃ¨re n'a pas d'image : on rÃ©utilise la
-// palette du site, sans dÃ©pendre d'un fichier supplÃ©mentaire.
+// Couleurs de secours quand une matière n'a pas d'image : on réutilise la
+// palette du site, sans dépendre d'un fichier supplémentaire.
 const COULEURS_SECOURS = [
   "#0788d9",
   "#204050",
@@ -43,7 +43,7 @@ const COULEURS_SECOURS = [
 let menuActif = null;
 
 /* --------------------------------------------------------------------------
- * Petites fabriques d'Ã©lÃ©ments : elles Ã©vitent de rÃ©pÃ©ter createElement.
+ * Petites fabriques d'éléments : elles évitent de répéter createElement.
  * ------------------------------------------------------------------------ */
 
 function creer(balise, classe, texte) {
@@ -63,7 +63,7 @@ function creerLien(texte, href, classe) {
   return lien;
 }
 
-// DÃ©code un morceau d'adresse sans casser la page si le lien est mal encodÃ©.
+// Décode un morceau d'adresse sans casser la page si le lien est mal encodé.
 function decoderMorceau(morceau) {
   try {
     return decodeURIComponent(morceau);
@@ -73,8 +73,8 @@ function decoderMorceau(morceau) {
 }
 
 /* --------------------------------------------------------------------------
- * Images des matiÃ¨res : une image si le fichier public/images-matieres.json la
- * cite, sinon un fond colorÃ© avec l'initiale.
+ * Images des matières : une image si le fichier public/images-matieres.json la
+ * cite, sinon un fond coloré avec l'initiale.
  * ------------------------------------------------------------------------ */
 
 function creerInitiale(matiere) {
@@ -87,11 +87,11 @@ function creerInitiale(matiere) {
   return initiale;
 }
 
-// Petite pastille sombre avec une icÃ´ne d'engrenage (SVG dÃ©coratif).
+// Petite pastille sombre avec une icône d'engrenage (SVG décoratif).
 function creerEngrenage() {
   const pastille = creer("span", "carte-matiere__engrenage");
   pastille.setAttribute("aria-hidden", "true");
-  // Le SVG est une constante Ã©crite ici : aucun contenu extÃ©rieur n'est injectÃ©.
+  // Le SVG est une constante écrite ici : aucun contenu extérieur n'est injecté.
   pastille.innerHTML =
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
     'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
@@ -101,7 +101,7 @@ function creerEngrenage() {
 }
 
 /*
- * Construit le visuel d'une matiÃ¨re.
+ * Construit le visuel d'une matière.
  * classeConteneur : "carte-matiere__media" (grande image) ou
  *                   "entete-matiere__media" (petite image du niveau 2).
  * avecEngrenage  : vrai seulement pour les cartes du niveau 1.
@@ -114,9 +114,9 @@ function creerVisuel(matiere, index, classeConteneur, avecEngrenage) {
   const fichier = imagesParNom[matiere.nom];
   if (fichier) {
     const image = creer("img", "visuel-matiere__image");
-    // encodeURI gÃ¨re les espaces et les accents des noms de fichiers.
+    // encodeURI gère les espaces et les accents des noms de fichiers.
     image.src = encodeURI(`image/${fichier}`);
-    image.alt = `Illustration de la matiÃ¨re ${matiere.nom}`;
+    image.alt = `Illustration de la matière ${matiere.nom}`;
     image.loading = "lazy";
     // Si le fichier est introuvable, on remplace l'image par l'initiale.
     image.addEventListener("error", function () {
@@ -135,7 +135,7 @@ function creerVisuel(matiere, index, classeConteneur, avecEngrenage) {
 }
 
 /* --------------------------------------------------------------------------
- * Niveau 1 : la grille des cartes de matiÃ¨res.
+ * Niveau 1 : la grille des cartes de matières.
  * ------------------------------------------------------------------------ */
 
 function fermerMenus() {
@@ -160,7 +160,7 @@ function basculerMenu(bouton, liste) {
   menuActif = { bouton, liste };
 
   // On place le focus sur le premier raccourci : au clavier, on peut ensuite
-  // passer de Â« Quiz Â» Ã  Â« TD Â» avec Tab, puis fermer avec Ã‰chap.
+  // passer de « Quiz » à « TD » avec Tab, puis fermer avec Échap.
   const premierLien = liste.querySelector("a");
   if (premierLien) {
     premierLien.focus();
@@ -171,7 +171,7 @@ function creerMenuRaccourcis(matiere) {
   const conteneur = creer("div", "carte-matiere__menu");
   const idMenu = `menu-raccourcis-${matiere.slug}`;
 
-  const bouton = creer("button", "bouton-raccourcis", "â‹®");
+  const bouton = creer("button", "bouton-raccourcis", "⋮");
   bouton.type = "button";
   bouton.setAttribute("aria-expanded", "false");
   bouton.setAttribute("aria-controls", idMenu);
@@ -197,8 +197,8 @@ function creerMenuRaccourcis(matiere) {
   liste.appendChild(itemTd);
 
   bouton.addEventListener("click", function (evenement) {
-    // On empÃªche le clic de remonter jusqu'au lien invisible qui couvre la
-    // carte : sans cela, cliquer sur â‹® ouvrirait aussi la page de la matiÃ¨re.
+    // On empêche le clic de remonter jusqu'au lien invisible qui couvre la
+    // carte : sans cela, cliquer sur ⋮ ouvrirait aussi la page de la matière.
     evenement.preventDefault();
     evenement.stopPropagation();
     basculerMenu(bouton, liste);
@@ -224,8 +224,8 @@ function creerCarteMatiere(matiere, index) {
     `#/matiere/${encodeURIComponent(matiere.slug)}`,
     "carte-matiere__lien"
   );
-  // GrÃ¢ce au CSS, ce lien s'Ã©tend sur toute la carte : on peut cliquer
-  // n'importe oÃ¹, et le clavier s'arrÃªte une seule fois sur la carte.
+  // Grâce au CSS, ce lien s'étend sur toute la carte : on peut cliquer
+  // n'importe où, et le clavier s'arrête une seule fois sur la carte.
   titre.appendChild(lienTitre);
   corps.appendChild(titre);
 
@@ -235,7 +235,7 @@ function creerCarteMatiere(matiere, index) {
     creer(
       "p",
       "carte-matiere__meta",
-      `${nombre} ${mot} Â· Quiz et TD`
+      `${nombre} ${mot} · Quiz et TD`
     )
   );
 
@@ -249,13 +249,13 @@ function rendreAccueil() {
   zoneRevision.replaceChildren();
 
   const entete = creer("div", "terms-header");
-  entete.appendChild(creer("h1", "", "RÃ©vision P13 IDA"));
+  entete.appendChild(creer("h1", "", "Révision P13 IDA"));
   entete.appendChild(
     creer(
       "p",
       "terms-intro",
-      "Choisissez une matiÃ¨re, puis un quiz ou un TD. Les modules s'ouvrent " +
-        "au fur et Ã  mesure de votre progression."
+      "Choisissez une matière, puis un quiz ou un TD. Les modules s'ouvrent " +
+        "au fur et à mesure de votre progression."
     )
   );
   zoneRevision.appendChild(entete);
@@ -266,11 +266,11 @@ function rendreAccueil() {
   });
   zoneRevision.appendChild(grille);
 
-  construireFilAriane(filAriane, [{ texte: "RÃ©vision" }]);
+  construireFilAriane(filAriane, [{ texte: "Révision" }]);
 }
 
 /* --------------------------------------------------------------------------
- * Niveau 2 : choix du type (Quiz ou TD) pour une matiÃ¨re.
+ * Niveau 2 : choix du type (Quiz ou TD) pour une matière.
  * ------------------------------------------------------------------------ */
 
 function creerBoutonRetour(href, texte) {
@@ -297,7 +297,7 @@ function creerBlocType(matiere, type, libelle, nombre) {
       `${nombre} module${nombre > 1 ? "s" : ""} disponible${nombre > 1 ? "s" : ""}`
     )
   );
-  bloc.appendChild(creer("span", "bloc-type__action", "Voir les modules â†’"));
+  bloc.appendChild(creer("span", "bloc-type__action", "Voir les modules →"));
   return bloc;
 }
 
@@ -306,7 +306,7 @@ function rendreMatiere(matiere, index) {
   zoneRevision.replaceChildren();
 
   zoneRevision.appendChild(
-    creerBoutonRetour("#/", "â† Toutes les matiÃ¨res")
+    creerBoutonRetour("#/", "← Toutes les matières")
   );
 
   const entete = creer("div", "entete-matiere");
@@ -320,7 +320,7 @@ function rendreMatiere(matiere, index) {
     creer(
       "p",
       "entete-matiere__texte",
-      "Choisissez le type d'activitÃ© Ã  rÃ©viser pour cette matiÃ¨re."
+      "Choisissez le type d'activité à réviser pour cette matière."
     )
   );
   entete.appendChild(infos);
@@ -336,16 +336,16 @@ function rendreMatiere(matiere, index) {
   zoneRevision.appendChild(grille);
 
   construireFilAriane(filAriane, [
-    { texte: "RÃ©vision", href: "#/" },
+    { texte: "Révision", href: "#/" },
     { texte: matiere.nom },
   ]);
 }
 
 /* --------------------------------------------------------------------------
- * Niveau 3 : liste des modules d'une matiÃ¨re, avec l'Ã©tat renvoyÃ© par l'API.
+ * Niveau 3 : liste des modules d'une matière, avec l'état renvoyé par l'API.
  * ------------------------------------------------------------------------ */
 
-// Associe un Ã©tat du serveur Ã  un texte lisible.
+// Associe un état du serveur à un texte lisible.
 function libelleEtat(etatType) {
   if (etatType.motif === "non_connecte") {
     return "Connexion requise";
@@ -354,20 +354,20 @@ function libelleEtat(etatType) {
     return "Compte en attente";
   }
   if (etatType.motif === "refuse") {
-    return "AccÃ¨s refusÃ©";
+    return "Accès refusé";
   }
 
   const libelles = {
-    reussi: "RÃ©ussi",
+    reussi: "Réussi",
     disponible: "Disponible",
-    verrouille: "VerrouillÃ©",
-    reserve: "RÃ©servÃ© aux abonnÃ©s",
-    a_venir: "BientÃ´t disponible",
+    verrouille: "Verrouillé",
+    reserve: "Réservé aux abonnés",
+    a_venir: "Bientôt disponible",
   };
   return libelles[etatType.etat] || "Indisponible";
 }
 
-// Associe un Ã©tat du serveur Ã  une classe de badge dÃ©jÃ  stylÃ©e dans style.css.
+// Associe un état du serveur à une classe de badge déjà stylée dans style.css.
 function classeBadgeEtat(etatType) {
   if (etatType.etat === "reussi") {
     return "etat-badge etat-badge--reussi";
@@ -388,13 +388,13 @@ function creerBadgeOffert() {
   return creer("span", "offert-badge offert-badge--liste", "Offert");
 }
 
-// DÃ©tail affichÃ© sous un module non cliquable : on explique toujours pourquoi.
+// Détail affiché sous un module non cliquable : on explique toujours pourquoi.
 function ajouterExplication(refus, etatType) {
   const ligne = creer("p", "module-carte__detail");
 
   if (etatType.motif === "offre") {
     ligne.appendChild(
-      document.createTextNode("RÃ©servÃ© aux abonnÃ©s. ")
+      document.createTextNode("Réservé aux abonnés. ")
     );
     ligne.appendChild(
       creerLien(
@@ -404,23 +404,23 @@ function ajouterExplication(refus, etatType) {
       )
     );
   } else if (etatType.motif === "non_connecte") {
-    ligne.appendChild(document.createTextNode("Connectez-vous pour accÃ©der Ã  ce contenu. "));
+    ligne.appendChild(document.createTextNode("Connectez-vous pour accéder à ce contenu. "));
     ligne.appendChild(
       creerLien("Se connecter", "connexion.html", "lien-abonnement")
     );
   } else if (etatType.motif === "attente") {
     ligne.appendChild(
       document.createTextNode(
-        "Votre compte doit Ãªtre validÃ© avant d'ouvrir les contenus. "
+        "Votre compte doit être validé avant d'ouvrir les contenus. "
       )
     );
     ligne.appendChild(
       creerLien("Voir l'attente", "en-attente.html", "lien-abonnement")
     );
   } else if (etatType.motif === "refuse") {
-    ligne.textContent = "Votre compte ne permet pas d'accÃ©der Ã  ce contenu.";
+    ligne.textContent = "Votre compte ne permet pas d'accéder à ce contenu.";
   } else {
-    // Progression ou contenu non publiÃ© : la raison vient dÃ©jÃ  du serveur.
+    // Progression ou contenu non publié : la raison vient déjà du serveur.
     ligne.textContent = etatType.raison || "Ce module n'est pas encore ouvert.";
   }
 
@@ -459,7 +459,7 @@ function creerLigneModule(matiere, type, module) {
   entete.appendChild(badges);
   carte.appendChild(entete);
 
-  // Un quiz dÃ©jÃ  rÃ©ussi affiche le meilleur score renvoyÃ© par le serveur.
+  // Un quiz déjà réussi affiche le meilleur score renvoyé par le serveur.
   if (etatType.etat === "reussi" && etatType.meilleurScore !== null) {
     carte.appendChild(
       creer(
@@ -475,7 +475,7 @@ function creerLigneModule(matiere, type, module) {
       creer(
         "span",
         "module-carte__ouvrir",
-        type === "quiz" ? "Ouvrir le quiz â†’" : "Ouvrir le TD â†’"
+        type === "quiz" ? "Ouvrir le quiz →" : "Ouvrir le TD →"
       )
     );
   } else {
@@ -493,7 +493,7 @@ function rendreModules(matiere, type, index) {
   zoneRevision.appendChild(
     creerBoutonRetour(
       `#/matiere/${encodeURIComponent(matiere.slug)}`,
-      "â† Retour Ã  la matiÃ¨re"
+      "← Retour à la matière"
     )
   );
 
@@ -502,7 +502,7 @@ function rendreModules(matiere, type, index) {
   const entete = creer("div", "entete-niveau");
   const texteEntete = creer("div", "entete-niveau__texte");
   texteEntete.appendChild(
-    creer("h1", "entete-niveau__titre", `${libelleType} â€” ${matiere.nom}`)
+    creer("h1", "entete-niveau__titre", `${libelleType} — ${matiere.nom}`)
   );
   texteEntete.appendChild(
     creer(
@@ -524,7 +524,7 @@ function rendreModules(matiere, type, index) {
       creer(
         "p",
         "message-erreur",
-        "Aucun module n'est encore enregistrÃ© pour cette matiÃ¨re."
+        "Aucun module n'est encore enregistré pour cette matière."
       )
     );
   } else {
@@ -536,7 +536,7 @@ function rendreModules(matiere, type, index) {
   }
 
   construireFilAriane(filAriane, [
-    { texte: "RÃ©vision", href: "#/" },
+    { texte: "Révision", href: "#/" },
     {
       texte: matiere.nom,
       href: `#/matiere/${encodeURIComponent(matiere.slug)}`,
@@ -550,7 +550,7 @@ function rendreModules(matiere, type, index) {
  * ------------------------------------------------------------------------ */
 
 function lireRoute() {
-  // On enlÃ¨ve le "#" et un Ã©ventuel "/" de dÃ©but, puis on dÃ©coupe.
+  // On enlève le "#" et un éventuel "/" de début, puis on découpe.
   const brut = window.location.hash.replace(/^#\/?/, "");
   const morceaux = brut.split("/").filter(Boolean).map(decoderMorceau);
 
@@ -565,7 +565,7 @@ function lireRoute() {
     return { niveau: 2, matiereSlug };
   }
 
-  // Le 4e morceau (le module) n'est pas dessinÃ© ici : le niveau 4 est la page
+  // Le 4e morceau (le module) n'est pas dessiné ici : le niveau 4 est la page
   // quiz.html ou td.html. On reste donc au niveau 3 dans revision.html.
   return { niveau: 3, matiereSlug, type };
 }
@@ -575,18 +575,18 @@ function rendreIntrouvable() {
   zoneRevision.replaceChildren();
   const message = creer("div", "message-erreur");
   message.appendChild(
-    document.createTextNode("Cette matiÃ¨re ou ce type d'activitÃ© n'existe pas. ")
+    document.createTextNode("Cette matière ou ce type d'activité n'existe pas. ")
   );
-  message.appendChild(creerLien("Revenir Ã  toutes les matiÃ¨res", "#/"));
+  message.appendChild(creerLien("Revenir à toutes les matières", "#/"));
   zoneRevision.appendChild(message);
   construireFilAriane(filAriane, [
-    { texte: "RÃ©vision", href: "#/" },
+    { texte: "Révision", href: "#/" },
     { texte: "Page introuvable" },
   ]);
 }
 
 function dessiner() {
-  // Les menus appartiennent Ã  l'ancien affichage : on les oublie.
+  // Les menus appartiennent à l'ancien affichage : on les oublie.
   menuActif = null;
 
   if (!catalogue) {
@@ -620,7 +620,7 @@ function dessiner() {
 }
 
 /* --------------------------------------------------------------------------
- * Chargement des donnÃ©es et dÃ©marrage.
+ * Chargement des données et démarrage.
  * ------------------------------------------------------------------------ */
 
 function afficherErreurChargement() {
@@ -628,10 +628,10 @@ function afficherErreurChargement() {
   const message = creer("div", "message-erreur");
   message.appendChild(
     document.createTextNode(
-      "Impossible de charger les matiÃ¨res pour le moment. VÃ©rifiez votre connexion puis rÃ©essayez. "
+      "Impossible de charger les matières pour le moment. Vérifiez votre connexion puis réessayez. "
     )
   );
-  const bouton = creer("button", "btn", "RÃ©essayer");
+  const bouton = creer("button", "btn", "Réessayer");
   bouton.type = "button";
   bouton.addEventListener("click", chargerDonnees);
   message.appendChild(bouton);
@@ -641,10 +641,10 @@ function afficherErreurChargement() {
 async function chargerDonnees() {
   zoneRevision.replaceChildren();
   zoneRevision.appendChild(
-    creer("p", "chargement-revision", "Chargement des matiÃ¨resâ€¦")
+    creer("p", "chargement-revision", "Chargement des matières…")
   );
 
-  // Les deux requÃªtes partent ensemble : la page est prÃªte plus vite.
+  // Les deux requêtes partent ensemble : la page est prête plus vite.
   const [reponseApi, reponseImages] = await Promise.allSettled([
     fetch("/api/revision", { headers: { Accept: "application/json" } }).then(
       function (reponse) {
@@ -667,7 +667,7 @@ async function chargerDonnees() {
   }
 
   // Le JSON d'images est facultatif : s'il manque, chaque carte affichera
-  // simplement un fond de couleur avec l'initiale de la matiÃ¨re.
+  // simplement un fond de couleur avec l'initiale de la matière.
   imagesParNom =
     reponseImages.status === "fulfilled" && reponseImages.value
       ? reponseImages.value
@@ -688,7 +688,7 @@ document.addEventListener("click", function (evenement) {
   }
 });
 
-// Ã‰chap ferme le menu et rend le focus au bouton â‹® : indispensable au clavier.
+// Échap ferme le menu et rend le focus au bouton ⋮ : indispensable au clavier.
 document.addEventListener("keydown", function (evenement) {
   if (evenement.key === "Escape" && menuActif) {
     const bouton = menuActif.bouton;
@@ -697,7 +697,7 @@ document.addEventListener("keydown", function (evenement) {
   }
 });
 
-// Le bouton Â« PrÃ©cÃ©dent Â» et un lien partagÃ© passent tous par hashchange.
+// Le bouton « Précédent » et un lien partagé passent tous par hashchange.
 window.addEventListener("hashchange", dessiner);
 
 // Premier chargement de la page.

@@ -1,0 +1,6 @@
+# Racine du projet : évite qu'une configuration parente impose un autre encodage.
+root = true
+
+[*]
+# UTF-8 sans BOM : les accents restent lisibles dans le navigateur et les outils.
+charset = utf-8
